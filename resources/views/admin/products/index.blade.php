@@ -1,57 +1,103 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Daftar Produk Admin</title>
-</head>
-<body>
+@extends('layouts.main')
 
-    <h1>Daftar Produk</h1>
+@section('title', 'Daftar Project')
 
-    @if(session('success'))
-        <p style="color: green;">{{ session('success') }}</p>
+@section('content')
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Daftar Project</h1>
+            <p class="text-muted">Kelola project portofolio Amanda.</p>
+        </div>
+
+        <a href="{{ route('admin.projects.create') }}"
+           class="btn btn-primary">
+            + Tambah Project
+        </a>
+    </div>
+
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
     @endif
 
-    <a href="{{ route('admin.products.create') }}">Tambah Produk</a>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Nama</th>
-                <th>Kategori</th>
-                <th>Harga</th>
-                <th>Stok</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach($products as $product)
+            <thead class="table-dark">
                 <tr>
-                    <td>{{ $product->name }}</td>
-                    <td>{{ $product->category?->name ?? '-' }}</td>
-                    <td>Rp{{ number_format($product->price, 0, ',', '.') }}</td>
-                    <td>{{ $product->stock }}</td>
-                    <td>
-                        <a href="{{ route('admin.products.edit', $product) }}">Edit</a>
-
-                        <form action="{{ route('admin.products.destroy', $product) }}"
-                              method="POST"
-                              style="display:inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                onclick="return confirm('Yakin ingin menghapus produk ini?')">
-                                Hapus
-                            </button>
-                        </form>
-                    </td>
+                    <th>No</th>
+                    <th>Gambar</th>
+                    <th>Nama Project</th>
+                    <th>Kategori</th>
+                    <th>Unggulan</th>
+                    <th>Aksi</th>
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
+            </thead>
 
-    {{ $products->links() }}
+            <tbody>
+                @forelse ($projects as $project)
+                    <tr>
+                        <td>{{ $loop->iteration }}</td>
 
-</body>
-</html>
+                        <td>
+                            @if ($project->image)
+                                <img
+                                    src="{{ asset('storage/' . $project->image) }}"
+                                    width="80"
+                                    alt="{{ $project->title }}">
+                            @else
+                                -
+                            @endif
+                        </td>
+
+                        <td>{{ $project->title }}</td>
+
+                        <td>
+                            {{ $project->category->name ?? '-' }}
+                        </td>
+
+                        <td>
+                            {{ $project->is_featured ? 'Ya' : 'Tidak' }}
+                        </td>
+
+                        <td>
+                            <a href="{{ route('admin.projects.edit', $project->id) }}"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <form action="{{ route('admin.projects.destroy', $project->id) }}"
+                                  method="POST"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Yakin ingin menghapus project ini?')">
+
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            Belum ada project yang ditambahkan.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+@endsection

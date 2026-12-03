@@ -8,22 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('title', 150);
             $table->text('description')->nullable();
-            $table->decimal('price', 10, 2);
-            $table->integer('stock')->default(0);
+            $table->string('image')->nullable();
+            $table->string('project_url')->nullable();
+            $table->string('github_url')->nullable();
+            $table->json('technologies')->nullable();
+            $table->boolean('is_featured')->default(false);
+
             $table->foreignId('category_id')
                   ->nullable()
                   ->constrained('categories')
                   ->nullOnDelete();
+
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('products');
+        Schema::dropIfExists('projects');
     }
 };

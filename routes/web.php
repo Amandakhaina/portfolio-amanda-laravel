@@ -1,38 +1,31 @@
 <?php
 
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Portfolio
-Route::get('/', function () {
-    return view('index');
-})->name('home');
+Route::get('/', [PortfolioController::class, 'home'])
+    ->name('home');
 
-Route::get('/about', function () {
-    return view('about');
-})->name('about');
+Route::get('/about', [PortfolioController::class, 'about'])
+    ->name('about');
 
-Route::get('/project', function () {
-    return view('project');
-})->name('project');
+Route::get('/project', [ProjectController::class, 'index'])
+    ->name('project');
 
-Route::get('/layanan', function () {
-    return view('layanan');
-})->name('layanan');
+Route::get('/layanan', [PortfolioController::class, 'layanan'])
+    ->name('layanan');
 
-Route::get('/contact', function () {
-    return view('contact');
-})->name('contact');
+Route::get('/contact', [PortfolioController::class, 'contact'])
+    ->name('contact');
 
-// Produk
-Route::get('/products', [ProductController::class, 'index'])
-    ->name('products.index');
-
-Route::get('/products/{product}', [ProductController::class, 'show'])
-    ->name('products.show');
+Route::post('/contact', [PortfolioController::class, 'sendMessage'])
+    ->name('contact.send');
 
 // Dashboard
 Route::get('/dashboard', function () {
@@ -41,6 +34,7 @@ Route::get('/dashboard', function () {
 
 // Route yang membutuhkan login
 Route::middleware('auth')->group(function () {
+
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -50,11 +44,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 
+    // Admin
     Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('categories', CategoryController::class)
-        ->except('show');
-    Route::resource('products', AdminProductController::class)->except('show');
-});
+
+        Route::resource('categories', CategoryController::class)
+            ->except('show');
+
+        Route::resource('projects', AdminProjectController::class)
+            ->except('show');
+
+        Route::resource('services', AdminServiceController::class)
+            ->except('show');
+
+    });
 });
 
 require __DIR__.'/auth.php';

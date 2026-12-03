@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,15 @@ class PortfolioController extends Controller
     public function contact()
     {
         return view('contact');
+    }
+
+    public function layanan()
+    {
+        $services = Service::where('is_active', true)
+            ->latest()
+            ->get();
+
+        return view('layanan', compact('services'));
     }
 
     public function sendMessage(Request $request)
@@ -56,8 +66,4 @@ class PortfolioController extends Controller
         return redirect()->route('contact')
             ->with('success', 'Pesan berhasil dikirim!');
     }
-    public function layanan()
-{
-    return view('layanan');
-}
 }

@@ -1,69 +1,119 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tambah Produk</title>
-</head>
-<body>
+@extends('layouts.main')
 
-    <h1>Tambah Produk</h1>
+@section('title', 'Tambah Project')
 
-    <form action="{{ route('admin.products.store') }}" method="POST">
+@section('content')
+
+<div class="container py-5">
+
+    <h1 class="fw-bold mb-4">Tambah Project</h1>
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.projects.store') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
         @csrf
 
-        <label for="name">Nama Produk</label><br>
-        <input type="text" id="name" name="name" value="{{ old('name') }}">
-        @error('name')
-            <p style="color:red">{{ $message }}</p>
-        @enderror
+        <div class="mb-3">
+            <label class="form-label">Nama Project</label>
+            <input type="text"
+                   name="title"
+                   class="form-control"
+                   value="{{ old('title') }}"
+                   required>
+        </div>
 
-        <br>
+        <div class="mb-3">
+            <label class="form-label">Deskripsi</label>
+            <textarea name="description"
+                      class="form-control"
+                      rows="4">{{ old('description') }}</textarea>
+        </div>
 
-        <label for="description">Deskripsi</label><br>
-        <textarea id="description" name="description">{{ old('description') }}</textarea>
-        @error('description')
-            <p style="color:red">{{ $message }}</p>
-        @enderror
+        <div class="mb-3">
+            <label class="form-label">Gambar Project</label>
+            <input type="file"
+                   name="image"
+                   class="form-control"
+                   accept="image/*">
+        </div>
 
-        <br>
+        <div class="mb-3">
+            <label class="form-label">Kategori</label>
+            <select name="category_id" class="form-select">
+                <option value="">Pilih Kategori</option>
 
-        <label for="price">Harga</label><br>
-        <input type="number" id="price" name="price" value="{{ old('price') }}">
-        @error('price')
-            <p style="color:red">{{ $message }}</p>
-        @enderror
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}"
+                        {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
 
-        <br>
+            </select>
+        </div>
 
-        <label for="stock">Stok</label><br>
-        <input type="number" id="stock" name="stock" value="{{ old('stock') }}">
-        @error('stock')
-            <p style="color:red">{{ $message }}</p>
-        @enderror
+        <div class="mb-3">
+            <label class="form-label">Teknologi</label>
+            <input type="text"
+                   name="technologies"
+                   class="form-control"
+                   placeholder="HTML, CSS, Bootstrap, Laravel"
+                   value="{{ old('technologies') }}">
+            <small class="text-muted">
+                Pisahkan setiap teknologi menggunakan koma.
+            </small>
+        </div>
 
-        <br>
+        <div class="mb-3">
+            <label class="form-label">Link Project</label>
+            <input type="url"
+                   name="project_url"
+                   class="form-control"
+                   value="{{ old('project_url') }}">
+        </div>
 
-        <label for="category_id">Kategori</label><br>
-        <select id="category_id" name="category_id">
-            <option value="">-- Tanpa kategori --</option>
-            @foreach($categories as $category)
-                <option value="{{ $category->id }}"
-                    {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                    {{ $category->name }}
-                </option>
-            @endforeach
-        </select>
-        @error('category_id')
-            <p style="color:red">{{ $message }}</p>
-        @enderror
+        <div class="mb-3">
+            <label class="form-label">Link GitHub</label>
+            <input type="url"
+                   name="github_url"
+                   class="form-control"
+                   value="{{ old('github_url') }}">
+        </div>
 
-        <br><br>
+        <div class="form-check mb-4">
+            <input type="checkbox"
+                   name="is_featured"
+                   value="1"
+                   class="form-check-input"
+                   id="is_featured">
 
-        <button type="submit">Simpan Produk</button>
+            <label class="form-check-label" for="is_featured">
+                Jadikan Project Unggulan
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Project
+        </button>
+
+        <a href="{{ route('admin.projects.index') }}"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+
     </form>
 
-    <br>
-    <a href="{{ route('admin.products.index') }}">Kembali</a>
+</div>
 
-</body>
-</html>
+@endsection
