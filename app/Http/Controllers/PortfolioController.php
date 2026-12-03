@@ -11,7 +11,11 @@ class PortfolioController extends Controller
 {
     public function home()
     {
-        return view('index');
+        $services = Service::where('is_active', true)
+            ->latest()
+            ->get();
+
+        return view('index', compact('services'));
     }
 
     public function about()
